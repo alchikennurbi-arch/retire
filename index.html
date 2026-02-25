@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <div
+      style="
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      "
+    >
+      <div
+        style="
+          justify-content: center;
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 30px;
+        "
+      >
+        <input
+          style="padding: 10px; width: 150px"
+          type="text"
+          name=""
+          id="inp"
+          placeholder="search anime"
+        />
+        <button
+          class="btn"
+          style="
+            background-color: brown;
+            color: white;
+            border: none;
+            border-radius: 1px;
+            padding: 10px;
+          "
+        >
+          Search
+        </button>
+      </div>
+      <div
+        style="display: grid; grid-template-columns: repeat(4, 1fr)"
+        class="container"
+      ></div>
+    </div>
+    <script>
+      const btn = document.querySelector(".btn");
+      const inp = document.querySelector("#inp");
+      const container = document.querySelector(".container");
+
+      const URL = `https://api.jikan.moe/v4/anime`;
+
+      function loadAnime(data) {
+        container.innerHTML = "";
+
+        data.forEach((anime) => {
+          container.innerHTML += `
+                   <div style= "
+                border: 1px solid black;
+                margin: 10px;
+                padding: 10px;
+                width: 200px;
+                text-align:center;
+              ">
+              <h4>${anime.title}</h4>
+              <img src = "${anime.images.jpg.image_url}" width = "150px">
+              <p>${anime.broadcast.day}</p>
+               <p>${anime.broadcast.string}</p>
+                <p>${anime.broadcast.time}</p>
+                        <p>${anime.broadcast.timezone}</p>
+      </div>
+                    `;
+        });
+      }
+
+      fetch(URL)
+        .then((res) => res.json())
+        .then((data) => loadAnime(data.data));
+
+      btn.addEventListener("click", async () => {
+        const search = inp.value;
+        const promise = await fetch(`${URL}?q=${search}`);
+        const resp = await promise.json();
+        loadAnime(resp.data);
+      });
+    </script>
+  </body>
+</html>
